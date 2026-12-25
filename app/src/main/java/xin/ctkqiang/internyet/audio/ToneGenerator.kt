@@ -11,34 +11,40 @@ enum class CueTone {
 }
 
 /**
- * Generates subtle walkie-talkie audio cue waveforms strictly in RAM (16 kHz mono 16-bit PCM).
+ * Generates clear walkie-talkie audio cue waveforms strictly in RAM (16 kHz mono 16-bit PCM).
  */
 object ToneGenerator {
     fun synthesize(tone: CueTone): ShortArray = when (tone) {
         CueTone.TX_GRANT -> concat(
-            sine(freqHz = 880.0, durationMs = 28, amplitude = 0.22),
-            sine(freqHz = 1175.0, durationMs = 34, amplitude = 0.24)
+            sine(freqHz = 880.0, durationMs = 45, amplitude = 0.45),
+            sine(freqHz = 1320.0, durationMs = 55, amplitude = 0.48),
+            silence(durationMs = 120)
         )
 
-        CueTone.TX_END -> sine(freqHz = 660.0, durationMs = 45, amplitude = 0.20)
+        CueTone.TX_END -> concat(
+            sine(freqHz = 740.0, durationMs = 60, amplitude = 0.42),
+            silence(durationMs = 120)
+        )
 
         CueTone.FLOOR_BUSY -> concat(
-            sine(freqHz = 330.0, durationMs = 40, amplitude = 0.24),
-            silence(durationMs = 25),
-            sine(freqHz = 290.0, durationMs = 50, amplitude = 0.24)
+            sine(freqHz = 330.0, durationMs = 55, amplitude = 0.45),
+            silence(durationMs = 30),
+            sine(freqHz = 280.0, durationMs = 65, amplitude = 0.45),
+            silence(durationMs = 120)
         )
 
         CueTone.TX_TIMEOUT -> concat(
-            sine(freqHz = 520.0, durationMs = 55, amplitude = 0.26),
-            silence(durationMs = 20),
-            sine(freqHz = 415.0, durationMs = 80, amplitude = 0.26)
+            sine(freqHz = 520.0, durationMs = 70, amplitude = 0.48),
+            silence(durationMs = 25),
+            sine(freqHz = 415.0, durationMs = 95, amplitude = 0.48),
+            silence(durationMs = 120)
         )
     }
 
     private fun sine(freqHz: Double, durationMs: Int, amplitude: Double): ShortArray {
         val sampleCount = (AudioConfig.SAMPLE_RATE_HZ * durationMs) / 1000
         val out = ShortArray(sampleCount)
-        val fadeSamples = (sampleCount / 6).coerceAtLeast(1)
+        val fadeSamples = (sampleCount / 8).coerceAtLeast(1)
         for (i in 0 until sampleCount) {
             val env = when {
                 i < fadeSamples -> i.toDouble() / fadeSamples

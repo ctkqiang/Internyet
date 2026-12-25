@@ -42,8 +42,8 @@ data class RadioUiSnapshot(
     val transportState: TransportState = TransportState.Stopped,
     val pttState: PttState = PttState.Idle,
     val peers: List<PeerInfo> = emptyList(),
-    val volume: Float = 0.85f,
-    val squelch: Float = 0.15f,
+    val volume: Float = 1.0f,
+    val squelch: Float = 0.0f,
     val micMuted: Boolean = false,
     val isNearbySupported: Boolean = true,
     val isWiped: Boolean = false
