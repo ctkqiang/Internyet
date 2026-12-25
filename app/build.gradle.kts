@@ -12,12 +12,37 @@ android {
         applicationId = "xin.ctkqiang.internyet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-mvp"
+        versionCode = (project.findProperty("INTERNYET_VERSION_CODE") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("INTERNYET_VERSION_NAME") as String?) ?: "0.1.0-mvp"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    val releaseStoreFile = System.getenv("INTERNYET_KEYSTORE_PATH")
+        ?: (project.findProperty("INTERNYET_KEYSTORE_PATH") as String?)
+    val releaseStorePassword = System.getenv("INTERNYET_KEYSTORE_PASSWORD")
+        ?: (project.findProperty("INTERNYET_KEYSTORE_PASSWORD") as String?)
+    val releaseKeyAlias = System.getenv("INTERNYET_KEY_ALIAS")
+        ?: (project.findProperty("INTERNYET_KEY_ALIAS") as String?)
+    val releaseKeyPassword = System.getenv("INTERNYET_KEY_PASSWORD")
+        ?: (project.findProperty("INTERNYET_KEY_PASSWORD") as String?)
+    val hasReleaseSigning = !releaseStoreFile.isNullOrBlank() &&
+        !releaseStorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank()
+    val fallbackDebugSign = (project.findProperty("INTERNYET_FALLBACK_DEBUG_SIGN") as String?) == "true"
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -43,6 +68,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = when {
+                hasReleaseSigning -> signingConfigs.getByName("release")
+                fallbackDebugSign -> signingConfigs.getByName("debug")
+                else -> signingConfig
+            }
         }
         debug {
             isMinifyEnabled = false
