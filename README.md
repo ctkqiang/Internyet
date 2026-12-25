@@ -117,3 +117,26 @@ Launch **InterNyet** on each phone and grant the requested Microphone (and Notif
 2. Switch the top-bar transport toggle to **NEARBY** on all phones.
 3. Grant the Android 12+/13+ Bluetooth & Nearby Wi-Fi Devices permissions when prompted (or Location on Android 8–12). If Bluetooth or Wi-Fi is off, use the in-app banner shortcuts to turn them on and tap **RETRY**.
 4. Tune all phones to the same channel (`CH 01` – `CH 16`) and optional PIN. Peers on the same channel automatically discover each other under `xin.ctkqiang.internyet.chXX`, and PTT floor control + Opus audio work identically to Hotspot UDP.
+
+---
+
+## GitHub Actions CI/CD & APK Releases
+
+Two workflows are included under `.github/workflows/`:
+
+- **`ci.yml`** — runs unit tests (`testPlayDebugUnitTest`, `testFossDebugUnitTest`) and builds both debug APKs on every push/PR to `main`.
+- **`release-apk.yml`** — runs tests, builds both `play` and `foss` release APKs, generates `SHA256SUMS.txt`, and publishes a GitHub Release automatically when you push a version tag (or trigger manually via **Actions → Release Android APKs → Run workflow**):
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+### Optional Production Release Signing Secrets
+
+To sign GitHub Release APKs with your own release keystore (instead of the automatic debug-key fallback), add these 4 repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `KEYSTORE_BASE64` — `base64 -i release.jks | tr -d '\n'`
+- `KEYSTORE_PASSWORD`
+- `KEY_ALIAS`
+- `KEY_PASSWORD`
