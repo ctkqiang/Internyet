@@ -406,6 +406,9 @@ class PttController(
                 }
 
                 is PacketPayload.AudioFrame -> {
+                    activePeers[packet.senderId]?.let { existing ->
+                        activePeers[packet.senderId] = existing.copy(lastSeenMs = now)
+                    }
                     handleRemoteAudioFrameLocked(packet, payload, now)
                 }
 
@@ -611,7 +614,9 @@ class PttController(
                 stateMutex.withLock {
                     if (!_uiState.value.isWiped) {
                         pruneStalePeersLocked(clockMs())
-                        sendHeartbeatLocked()
+                        if (_uiState.value.pttState !is PttState.Transmitting) {
+                            sendHeartbeatLocked()
+                        }
                     }
                 }
                 delay(HEARTBEAT_INTERVAL_MS)

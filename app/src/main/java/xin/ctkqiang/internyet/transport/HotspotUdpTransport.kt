@@ -191,8 +191,21 @@ class HotspotUdpTransport(
             try {
                 LocalNetworkGuard.requireLocalAddress(target)
                 val packet = DatagramPacket(wirePacket, wirePacket.size, target, activePort)
-                sock.send(packet)
-                sentAny = true
+                if (target.isMulticastAddress && localInterfaces.isNotEmpty()) {
+                    // Explicitly send multicast on each local Wi-Fi/hotspot interface so Android
+                    // does not route multicast out of a cellular interface.
+                    for (iface in localInterfaces) {
+                        try {
+                            sock.networkInterface = iface.networkInterface
+                            sock.send(packet)
+                            sentAny = true
+                        } catch (_: Exception) {
+                        }
+                    }
+                } else {
+                    sock.send(packet)
+                    sentAny = true
+                }
             } catch (_: Exception) {
                 // Continue sending to remaining local targets
             }
