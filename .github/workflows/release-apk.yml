@@ -1,0 +1,146 @@
+name: Release Android APKs
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+      prerelease:
+        description: "Mark as pre-release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release-apks:
+    name: Build & Publish Play + FOSS APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve release tag & version metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests before releasing
+        run: ./gradlew testPlayDebugUnitTest testFossDebugUnitTest --stacktrace
+
+      - name: Prepare Android release signing keystore (if configured)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/internyet-release.jks"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            chmod 600 "$KEYSTORE_PATH"
+            echo "has_release_key=true" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release signing secrets not set; signing release APKs with debug key so they remain directly sideloadable."
+          fi
+
+      - name: Build Play & FOSS release APKs
+        env:
+          INTERNYET_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          INTERNYET_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          INTERNYET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          INTERNYET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          HAS_RELEASE_KEY: ${{ steps.signing.outputs.has_release_key }}
+          VERSION_NAME: ${{ steps.meta.outputs.version }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          SIGN_FALLBACK_FLAG=""
+          if [ "$HAS_RELEASE_KEY" != "true" ]; then
+            SIGN_FALLBACK_FLAG="-PINTERNYET_FALLBACK_DEBUG_SIGN=true"
+          fi
+          ./gradlew assemblePlayRelease assembleFossRelease \
+            -PINTERNYET_VERSION_NAME="$VERSION_NAME" \
+            -PINTERNYET_VERSION_CODE="$VERSION_CODE" \
+            $SIGN_FALLBACK_FLAG \
+            --stacktrace
+
+      - name: Package versioned APKs & SHA-256 checksums
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          HAS_RELEASE_KEY: ${{ steps.signing.outputs.has_release_key }}
+        run: |
+          mkdir -p dist
+          PLAY_SRC="app/build/outputs/apk/play/release/app-play-release.apk"
+          FOSS_SRC="app/build/outputs/apk/foss/release/app-foss-release.apk"
+          if [ ! -f "$PLAY_SRC" ]; then
+            PLAY_SRC="app/build/outputs/apk/play/release/app-play-release-unsigned.apk"
+          fi
+          if [ ! -f "$FOSS_SRC" ]; then
+            FOSS_SRC="app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk"
+          fi
+
+          SUFFIX=""
+          if [ "$HAS_RELEASE_KEY" != "true" ]; then
+            SUFFIX="-debugsigned"
+          fi
+
+          cp "$PLAY_SRC" "dist/InterNyet-${VERSION}-play${SUFFIX}.apk"
+          cp "$FOSS_SRC" "dist/InterNyet-${VERSION}-foss${SUFFIX}.apk"
+
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Clean up temporary keystore
+        if: always()
+        env:
+          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+        run: |
+          if [ -n "$KEYSTORE_PATH" ] && [ -f "$KEYSTORE_PATH" ]; then
+            shred -u "$KEYSTORE_PATH" || rm -f "$KEYSTORE_PATH"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: InterNyet ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ inputs.prerelease || contains(steps.meta.outputs.tag, '-') }}
+          generate_release_notes: true
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
