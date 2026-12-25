@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">InterNyet</string>
+    <string name="app_title_header">INTERNYET</string>
+
+    <!-- Top bar & transport -->
+    <string name="transport_hotspot_udp">HOTSPOT UDP</string>
+    <string name="transport_nearby">NEARBY</string>
+    <string name="transport_nearby_unavailable">Nearby unavailable in FOSS build</string>
+    <string name="action_wipe_exit">Wipe &amp; Exit</string>
+    <string name="action_switch_language">Language</string>
+
+    <!-- Channel & PIN -->
+    <string name="channel_label">CHANNEL</string>
+    <string name="channel_format">CH %02d</string>
+    <string name="pin_label">CHANNEL PIN / PASSPHRASE (OPTIONAL)</string>
+    <string name="pin_placeholder">Open channel (no PIN)</string>
+    <string name="pin_locked_badge">PIN ENCRYPTED</string>
+    <string name="pin_open_badge">OPEN KEY</string>
+    <string name="pin_apply">APPLY</string>
+
+    <!-- Status strip -->
+    <string name="status_peers_format">PEERS: %d</string>
+    <string name="status_idle">IDLE</string>
+    <string name="status_requesting">WAIT</string>
+    <string name="status_rx">RX</string>
+    <string name="status_tx">TX</string>
+    <string name="status_rx_from_format">RX · %s</string>
+    <string name="status_tx_countdown_format">TX · %ds</string>
+    <string name="transport_starting">STARTING…</string>
+    <string name="transport_stopped">OFFLINE</string>
+    <string name="transport_error">RADIO ERR</string>
+
+    <!-- PTT button -->
+    <string name="ptt_hold_to_talk">HOLD TO TALK</string>
+    <string name="ptt_requesting">CHECKING FLOOR…</string>
+    <string name="ptt_transmitting">TRANSMITTING</string>
+    <string name="ptt_receiving">CHANNEL BUSY</string>
+    <string name="ptt_muted">MIC MUTED</string>
+    <string name="ptt_no_mic_permission">GRANT MIC PERMISSION</string>
+    <string name="ptt_timeout_hint">30s MAX TX</string>
+
+    <!-- Bottom controls -->
+    <string name="control_squelch">SQUELCH</string>
+    <string name="control_volume">VOLUME</string>
+    <string name="control_mic_on">MIC ON</string>
+    <string name="control_mic_muted">MUTED</string>
+
+    <!-- Permissions & radio banners -->
+    <string name="banner_permissions_missing">Permissions needed for microphone and local peer discovery.</string>
+    <string name="banner_grant_permissions">GRANT</string>
+    <string name="banner_radios_disabled">Nearby mode requires both Bluetooth and Wi-Fi enabled.</string>
+    <string name="banner_enable_bluetooth">BLUETOOTH</string>
+    <string name="banner_enable_wifi">WI-FI</string>
+    <string name="banner_retry">RETRY</string>
+    <string name="banner_no_local_network">Connect to a local Wi-Fi or hotspot (no internet needed).</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="notif_channel_name">InterNyet Radio Link</string>
+    <string name="notif_channel_desc">Keeps local walkie-talkie audio and peer discovery active while screen is locked.</string>
+    <string name="notif_title_format">InterNyet · CH %1$02d (%2$s)</string>
+    <string name="notif_body_format">%1$s · %2$s · %3$d peer(s)</string>
+    <string name="notif_action_wipe">Disconnect &amp; Wipe Keys</string>
+</resources>

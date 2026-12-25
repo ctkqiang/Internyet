@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">InterNyet</string>
+    <string name="app_title_header">INTERNYET</string>
+
+    <!-- Верхняя панель и транспорт -->
+    <string name="transport_hotspot_udp">ТОЧКА UDP</string>
+    <string name="transport_nearby">РЯДОМ</string>
+    <string name="transport_nearby_unavailable">Режим Рядом недоступен в FOSS-сборке</string>
+    <string name="action_wipe_exit">Стереть и выйти</string>
+    <string name="action_switch_language">Язык</string>
+
+    <!-- Канал и PIN -->
+    <string name="channel_label">КАНАЛ</string>
+    <string name="channel_format">CH %02d</string>
+    <string name="pin_label">PIN / КОДОВАЯ ФРАЗА КАНАЛА (ОПЦ.)</string>
+    <string name="pin_placeholder">Открытый канал (без PIN)</string>
+    <string name="pin_locked_badge">PIN-ШИФР</string>
+    <string name="pin_open_badge">ОБЩИЙ КЛЮЧ</string>
+    <string name="pin_apply">ОК</string>
+
+    <!-- Строка состояния -->
+    <string name="status_peers_format">УЗЛЫ: %d</string>
+    <string name="status_idle">ОЖИДАНИЕ</string>
+    <string name="status_requesting">ЗАПРОС</string>
+    <string name="status_rx">ПРИЁМ</string>
+    <string name="status_tx">ПЕРЕДАЧА</string>
+    <string name="status_rx_from_format">RX · %s</string>
+    <string name="status_tx_countdown_format">TX · %dс</string>
+    <string name="transport_starting">ЗАПУСК…</string>
+    <string name="transport_stopped">ОТКЛЮЧЕНО</string>
+    <string name="transport_error">ОШИБКА</string>
+
+    <!-- Кнопка PTT -->
+    <string name="ptt_hold_to_talk">УДЕРЖИВАЙТЕ</string>
+    <string name="ptt_requesting">ПРОВЕРКА ЭФИРА…</string>
+    <string name="ptt_transmitting">В ЭФИРЕ</string>
+    <string name="ptt_receiving">КАНАЛ ЗАНЯТ</string>
+    <string name="ptt_muted">МИКРОФОН ВЫКЛ.</string>
+    <string name="ptt_no_mic_permission">ДАЙТЕ ДОСТУП К МИКРОФОНУ</string>
+    <string name="ptt_timeout_hint">МАКС. 30 СЕК</string>
+
+    <!-- Нижняя панель -->
+    <string name="control_squelch">ШУМОДАВ</string>
+    <string name="control_volume">ГРОМКОСТЬ</string>
+    <string name="control_mic_on">МИКР. ВКЛ</string>
+    <string name="control_mic_muted">БЕЗ ЗВУКА</string>
+
+    <!-- Предупреждения и разрешения -->
+    <string name="banner_permissions_missing">Требуются разрешения на микрофон и поиск устройств рядом.</string>
+    <string name="banner_grant_permissions">ВЫДАТЬ</string>
+    <string name="banner_radios_disabled">Для режима Рядом нужно включить Bluetooth и Wi-Fi.</string>
+    <string name="banner_enable_bluetooth">BLUETOOTH</string>
+    <string name="banner_enable_wifi">WI-FI</string>
+    <string name="banner_retry">ПОВТОРИТЬ</string>
+    <string name="banner_no_local_network">Подключитесь к локальному Wi-Fi или точке доступа (интернет не нужен).</string>
+
+    <!-- Уведомление фонового сервиса -->
+    <string name="notif_channel_name">Радиоканал InterNyet</string>
+    <string name="notif_channel_desc">Поддерживает локальную рацию и поиск узлов при заблокированном экране.</string>
+    <string name="notif_title_format">InterNyet · CH %1$02d (%2$s)</string>
+    <string name="notif_body_format">%1$s · %2$s · узлов: %3$d</string>
+    <string name="notif_action_wipe">Отключить и стереть ключи</string>
+</resources>
